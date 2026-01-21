@@ -1,0 +1,67 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:system="using:System"
+             xmlns:vm="using:BreathAIClient.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:DataType="vm:SettingsViewModel"
+             Background="{DynamicResource SemiColorBackground0}"
+             x:Class="BreathAIClient.Views.SettingsView">
+    <Border Padding="20" MaxWidth="600" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="20">
+            <TextBlock Text="设置" Classes="H3" FontWeight="Bold"/>
+
+            <!-- API 设置 -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="API 地址 (Base URL)" FontWeight="Bold"/>
+                <TextBox Text="{Binding Settings.ApiUrl}" Watermark="例如 https://ask.ling.rest/api/v1" />
+                <TextBlock Text="* 系统会自动追加 /v1/chat/completions" FontSize="12" Foreground="Gray"/>
+            </StackPanel>
+
+            <StackPanel Spacing="8">
+                <TextBlock Text="API Key" FontWeight="Bold"/>
+                <TextBox Text="{Binding Settings.ApiKey}" PasswordChar="*" Watermark="sk-..." />
+            </StackPanel>
+
+            <!-- 模型选择 -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="模型 (Model)" FontWeight="Bold"/>
+                <Grid ColumnDefinitions="*, Auto">
+                    <ComboBox Grid.Column="0" 
+                              ItemsSource="{Binding AvailableModels}" 
+                              SelectedItem="{Binding Settings.Model}"
+                              HorizontalAlignment="Stretch"/>
+                    <Button Grid.Column="1" Content="刷新列表" Command="{Binding RefreshModelsCommand}" Margin="10,0,0,0"/>
+                </Grid>
+                
+                <!-- 自定义模型 -->
+                <Grid ColumnDefinitions="*, Auto" Margin="0,5,0,0">
+                    <TextBox Grid.Column="0" Text="{Binding CustomModelName}" Watermark="手动输入模型名..." />
+                    <Button Grid.Column="1" Content="添加" Command="{Binding AddCustomModelCommand}" Margin="10,0,0,0"/>
+                </Grid>
+                <TextBlock Text="{Binding StatusMessage}" Foreground="Red" FontSize="12"/>
+            </StackPanel>
+
+            <!-- 主题设置 -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="主题外观" FontWeight="Bold"/>
+                <ComboBox SelectedItem="{Binding Settings.Theme}" HorizontalAlignment="Stretch">
+                            <x:String>Light</x:String>
+                            <x:String>Dark</x:String>
+                            <x:String>System</x:String>
+                </ComboBox>
+            </StackPanel>
+
+            <Separator Margin="0,10"/>
+
+            <!-- 保存按钮 -->
+            <Button Content="保存并关闭" 
+                    Command="{Binding SaveAndCloseCommand}" 
+                    Theme="{DynamicResource SolidButton}" 
+                    Classes="Primary"
+                    HorizontalAlignment="Right"
+                    Height="40" Width="120"/>
+        </StackPanel>
+    </Border>
+</UserControl>

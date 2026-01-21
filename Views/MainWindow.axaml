@@ -1,0 +1,96 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:BreathAIClient.ViewModels"
+		xmlns:v="using:BreathAIClient.Views"
+		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		xmlns:md="clr-namespace:LiveMarkdown.Avalonia;assembly=LiveMarkdown.Avalonia"
+		xmlns:icon="using:Material.Icons.Avalonia"
+		mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+		x:Class="BreathAIClient.Views.MainWindow"
+		x:DataType="vm:MainWindowViewModel"
+		Icon="/Assets/avalonia-logo.ico"
+		Title="Breath AI Client"
+		TransparencyLevelHint="AcrylicBlur"
+		ExtendClientAreaToDecorationsHint="True">
+
+
+	<Design.DataContext>
+		<vm:MainWindowViewModel/>
+	</Design.DataContext>
+
+	<Panel>
+		<!-- 主内容区域 -->
+		<Grid RowDefinitions="Auto, *, Auto" Margin="10">
+			<!-- 标题栏 -->
+			<TextBlock Grid.Row="0" Text="Breath AI Client 社区版" Classes="H4" Margin="10,30,0,10" FontWeight="Bold"/>
+
+			<!-- 聊天列表 -->
+			<Border Grid.Row="1" CornerRadius="8" Background="#80FFFFFF" Margin="0,0,0,10" Padding="10">
+				<ScrollViewer>
+					<ItemsControl ItemsSource="{Binding Messages}">
+						<ItemsControl.ItemTemplate>
+							<DataTemplate>
+								<Grid Margin="0,8">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="Auto" />
+									</Grid.ColumnDefinitions>
+
+									<!-- 用户消息：用普通 SelectableTextBlock -->
+									<Border IsVisible="{Binding IsUser}" Grid.Column="1"
+											Background="{DynamicResource SemiBlue1}" CornerRadius="12,12,0,12" Padding="12,8"
+											MaxWidth="600" HorizontalAlignment="Right">
+										<SelectableTextBlock Text="{Binding Content}" TextWrapping="Wrap" Foreground="Black"/>
+									</Border>
+
+									<!-- AI 消息：用 MarkdownRenderer + 绑定 MarkdownBuilder -->
+									<Border IsVisible="{Binding !IsUser}" Grid.Column="0"
+											Background="{DynamicResource SemiGrey1}" CornerRadius="12,12,12,0" Padding="12,8"
+											MaxWidth="700" HorizontalAlignment="Left">
+										<md:MarkdownRenderer MarkdownBuilder="{Binding MarkdownBuilder}"
+															 />
+									</Border>
+								</Grid>
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+				</ScrollViewer>
+			</Border>
+
+			<!-- 底部栏 -->
+			<Grid Grid.Row="2" ColumnDefinitions="*, Auto, Auto">
+				<TextBox Grid.Column="0" Text="{Binding InputText}" Watermark="输入..." MaxHeight="100" AcceptsReturn="True" TextWrapping="Wrap" Classes="Large" VerticalAlignment="Center">
+					<TextBox.KeyBindings>
+						<KeyBinding Gesture="Enter" Command="{Binding SendCommand}"/>
+					</TextBox.KeyBindings>
+				</TextBox>
+
+				<Button Grid.Column="1" Command="{Binding SendCommand}" IsVisible="{Binding !IsGenerating}" Theme="{DynamicResource SolidButton}" Classes="Primary" Margin="10,0,0,0" Height="40" Width="40">
+					<icon:MaterialIcon Kind="Send" Width="20" Height="20"/>
+				</Button>
+
+				<Button Grid.Column="1" Command="{Binding StopCommand}" IsVisible="{Binding IsGenerating}" Theme="{DynamicResource SolidButton}" Classes="Danger" Margin="10,0,0,0" Height="40" Width="40">
+					<icon:MaterialIcon Kind="Stop" Width="20" Height="20"/>
+				</Button>
+
+				<Button Grid.Column="2" Command="{Binding OpenSettingsCommand}" Margin="10,0,0,0" Theme="{DynamicResource BorderlessButton}" Height="40" Width="40">
+					<icon:MaterialIcon Kind="Cog" Width="24" Height="24" Foreground="Gray"/>
+				</Button>
+			</Grid>
+		</Grid>
+
+		<!-- 设置页面遮罩层 -->
+		<Grid IsVisible="{Binding IsSettingsOpen}" Background="#AA000000">
+			<!-- 点击背景关闭 -->
+			<Button HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" Command="{Binding CloseSettingsCommand}" />
+
+			<!-- 设置内容 -->
+			<Border Background="{DynamicResource SemiColorBackground0}" CornerRadius="12" BoxShadow="0 8 32 #40000000" HorizontalAlignment="Center" VerticalAlignment="Center" Width="550" Height="500">
+				<!-- 嵌入 SettingsView -->
+				<v:SettingsView DataContext="{Binding SettingsVM}">
+				</v:SettingsView>
+			</Border>
+		</Grid>
+	</Panel>
+</Window>
